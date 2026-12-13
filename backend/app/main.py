@@ -1,4 +1,4 @@
-﻿import json
+import json
 import logging
 import hashlib
 from contextlib import asynccontextmanager
@@ -49,7 +49,10 @@ from app.services.vector_store_service import (
     initialize_vector_store,
     insert_vectors,
 )
-
+from app.services.document_extraction_service import (
+    MAX_FILE_SIZE,
+    extract_document_text,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +80,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="IntentDesk AI API",
+    title="ContextIQ AI API",
     description="AI-powered message analysis and contextual assistance.",
     version="4.0.0",
     lifespan=lifespan,
@@ -120,7 +123,7 @@ def health_check(response: Response):
         response.status_code = 503
     return {
         "status": "ok" if database_ok else "error",
-        "message": "IntentDesk AI API is running",
+        "message": "ContextIQ AI API is running",
         "database": database_kind(),
         "database_ok": database_ok,
         "groq_api_key_configured": bool(GROQ_API_KEY),  # true/false only, never the key
@@ -199,7 +202,14 @@ async def upload_knowledge_document(
 ):
     filename = file.filename or ""
     mime_type = file.content_type or ""
-    file_bytes = await file.read()
+
+    file_bytes = await file.read(MAX_FILE_SIZE + 1)
+
+    if len(file_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="Document exceeds the 100 MB file-size limit.",
+        )
 
     # Phase 2 validation and extraction.
     try:

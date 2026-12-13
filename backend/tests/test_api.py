@@ -43,7 +43,7 @@ def client(tmp_path, monkeypatch):
 
 def test_root_does_not_expose_the_api(client):
     body = client.get("/").json()
-    assert body == {"service": "IntentDesk AI API", "status": "running"}
+    assert body == {"service": "ContextIQ AI API", "status": "running"}
     assert "/api/" not in str(body)
 
 
@@ -376,6 +376,66 @@ def _mock_document_ingestion(monkeypatch):
     monkeypatch.setattr(main, "embed_documents", lambda texts: [[0.1, 0.2]])
     monkeypatch.setattr(main, "insert_vectors", lambda chunks, embeddings: None)
 
+def test_knowledge_document_upload_rejects_oversized_file(
+    client, monkeypatch
+):
+    monkeypatch.setattr(main, "MAX_FILE_SIZE", 10)
+
+    def extraction_must_not_run(*args, **kwargs):
+        pytest.fail("Extraction must not run for an oversized upload.")
+
+    monkeypatch.setattr(
+        main,
+        "extract_document_text",
+        extraction_must_not_run,
+    )
+
+    response = client.post(
+        "/api/knowledge/documents",
+        files={
+            "file": (
+                "large.txt",
+                b"A" * 11,
+                "text/plain",
+            )
+        },
+    )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == (
+        "Document exceeds the 100 MB file-size limit."
+    )
+
+
+def test_knowledge_document_upload_rejects_malformed_file(
+    client, monkeypatch
+):
+    metadata_creation_calls = []
+
+    monkeypatch.setattr(
+        main,
+        "create_knowledge_document",
+        lambda **kwargs: metadata_creation_calls.append(kwargs),
+    )
+
+    response = client.post(
+        "/api/knowledge/documents",
+        files={
+            "file": (
+                "malformed.pdf",
+                b"This is not a valid PDF file.",
+                "application/pdf",
+            )
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == (
+        "File content is not a valid PDF."
+    )
+
+    # Invalid files must be rejected before metadata creation.
+    assert metadata_creation_calls == []
 
 def test_knowledge_document_upload_and_duplicate_returns_existing_document(client, monkeypatch):
     _mock_document_ingestion(monkeypatch)
@@ -398,6 +458,76 @@ def test_knowledge_document_upload_and_duplicate_returns_existing_document(clien
     )
     assert duplicate.status_code == 200
     assert duplicate.json()["document_id"] == first_body["document_id"]
+
+def test_knowledge_document_upload_failure_cleans_up_partial_data(
+    client, monkeypatch
+):
+    _mock_document_ingestion(monkeypatch)
+
+    cleanup_calls = {
+        "vectors": [],
+        "documents": [],
+    }
+
+    monkeypatch.setattr(
+        main,
+        "create_knowledge_document",
+        lambda **kwargs: ({"document_id": kwargs["document_id"]}, True),
+    )
+
+    monkeypatch.setattr(
+        main,
+        "update_knowledge_document_status",
+        lambda *args, **kwargs: None,
+    )
+
+    monkeypatch.setattr(
+        main,
+        "save_knowledge_chunks",
+        lambda *args, **kwargs: None,
+    )
+
+    def fail_vector_insertion(*args, **kwargs):
+        raise RuntimeError("Simulated vector insertion failure")
+
+    monkeypatch.setattr(
+        main,
+        "insert_vectors",
+        fail_vector_insertion,
+    )
+
+    monkeypatch.setattr(
+        main,
+        "delete_document_vectors",
+        lambda document_id: cleanup_calls["vectors"].append(document_id),
+    )
+
+    monkeypatch.setattr(
+        main,
+        "delete_knowledge_document",
+        lambda document_id: cleanup_calls["documents"].append(document_id),
+    )
+
+    response = client.post(
+        "/api/knowledge/documents",
+        files={
+            "file": (
+                "policy.txt",
+                b"Annual leave policy information.",
+                "text/plain",
+            )
+        },
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == (
+        "Document processing failed. Please try again."
+    )
+
+    assert len(cleanup_calls["vectors"]) == 1
+    assert len(cleanup_calls["documents"]) == 1
+
+    assert cleanup_calls["vectors"][0] == cleanup_calls["documents"][0]
 
 
 def test_knowledge_document_list_returns_items(client, monkeypatch):
@@ -426,6 +556,48 @@ def test_knowledge_document_delete_removes_document_and_vectors(client, monkeypa
     deleted = client.delete(f"/api/knowledge/documents/{document_id}")
     assert deleted.status_code == 204
     assert client.get("/api/knowledge/documents").json() == {"items": []}
+
+
+def test_knowledge_document_delete_preserves_metadata_when_vector_deletion_fails(
+    client, monkeypatch
+):
+    document_id = "test-document-id"
+    metadata_delete_calls = []
+
+    monkeypatch.setattr(
+        main,
+        "get_knowledge_document",
+        lambda doc_id: {"document_id": document_id}
+        if doc_id == document_id
+        else None,
+    )
+
+    def fail_vector_deletion(doc_id):
+        raise RuntimeError("Simulated vector deletion failure")
+
+    monkeypatch.setattr(
+        main,
+        "delete_document_vectors",
+        fail_vector_deletion,
+    )
+
+    monkeypatch.setattr(
+        main,
+        "delete_knowledge_document",
+        lambda doc_id: metadata_delete_calls.append(doc_id),
+    )
+
+    response = client.delete(
+        f"/api/knowledge/documents/{document_id}"
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == (
+        "Document could not be deleted. Please try again."
+    )
+
+    # Metadata deletion must not happen when vector deletion fails.
+    assert metadata_delete_calls == []
 
 
 def test_knowledge_document_delete_returns_404_for_unknown_id(client, monkeypatch):
@@ -516,3 +688,39 @@ def test_stream_uses_knowledge_base_and_returns_sources(client, monkeypatch):
     assert events[0]["knowledge_base_used"] is True
     assert events[-1]["knowledge_base_used"] is True
     assert events[-1]["sources"][0]["source_id"] == "S1"
+
+@pytest.mark.parametrize(
+    "path",
+    ["/api/analyze", "/api/analyze/stream"],
+)
+def test_vector_search_failure_returns_safe_error(client, monkeypatch, path):
+    def vector_search_failure(message):
+        raise RuntimeError("Vector database unavailable: internal connection details")
+
+    monkeypatch.setattr(main, "analyze_message", fake_classify)
+    monkeypatch.setattr(
+        main,
+        "retrieve_relevant_chunks",
+        vector_search_failure,
+    )
+
+    response = client.post(
+        path,
+        json={
+            "message": "How many annual leave days?",
+            "use_knowledge_base": True,
+        },
+    )
+
+    if path == "/api/analyze":
+        assert response.status_code == 502
+        assert "internal connection details" not in response.text
+        assert "couldn't answer right now" in response.json()["detail"]
+    else:
+        assert response.status_code == 200
+
+        events = read_events(response)
+
+        assert events[-1]["type"] == "error"
+        assert "couldn't answer right now" in events[-1]["detail"]
+        assert "internal connection details" not in response.text

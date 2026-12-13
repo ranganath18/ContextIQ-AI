@@ -33,7 +33,7 @@ function HeroPreview() {
           <i />
         </span>
         <span className="preview-model">
-          <span className="status-dot status-online" /> IntentDesk AI
+          <span className="status-dot status-online" /> ContextIQ AI
         </span>
         <span className="preview-label">Workspace: Customer support</span>
       </div>
@@ -52,7 +52,7 @@ function HeroPreview() {
           </span>
           <div className="preview-card">
             <div className="preview-card-head">
-              <strong>IntentDesk AI</strong>
+              <strong>ContextIQ AI</strong>
               <span className="intent-badge">Payment issue</span>
               <span className="msg-time">just now</span>
             </div>
@@ -184,13 +184,13 @@ export default function Landing() {
             <Sparkles size={14} /> Your intent-aware AI assistant
           </span>
           <h1 className="hero-brand">
-            IntentDesk AI
+            ContextIQ AI
           </h1>
           <p className="hero-tagline">
             Ask Anything. <span className="grad-text">Get Clear Answers.</span>
           </p>
           <p className="hero-sub">
-            <strong>IntentDesk AI</strong> is your personal AI workspace for everyday support questions. Every
+            <strong>ContextIQ AI</strong> is your personal AI workspace for everyday support questions. Every
             message is understood, checked and answered in simple, organized conversations.
           </p>
           <div className="hero-actions">
@@ -220,7 +220,7 @@ export default function Landing() {
         </section>
 
         <section id="features" className="section container">
-          <span className="eyebrow-pill">Why IntentDesk AI</span>
+          <span className="eyebrow-pill">Why ContextIQ AI</span>
           <h2>Designed for focus and clarity</h2>
           <p className="section-sub">
             No noise, just the pieces you need: understand the question, answer it well, and keep
@@ -246,7 +246,7 @@ export default function Landing() {
               <span className="eyebrow">Under the hood</span>
               <h3>Every reply starts with understanding.</h3>
               <p>
-                Before answering, IntentDesk AI classifies your message into a fixed set of intents
+                Before answering, ContextIQ AI classifies your message into a fixed set of intents
                 and checks the result against strict rules. Only checked information is used to write
                 the reply.
               </p>
@@ -287,7 +287,7 @@ export default function Landing() {
               <MessagesSquare size={22} />
             </span>
             <h2>
-              Ready to talk to <span className="grad-text">IntentDesk AI</span>?
+              Ready to talk to <span className="grad-text">ContextIQ AI</span>?
             </h2>
             <p>Get answers, explore ideas, and keep every conversation organized in one place.</p>
             <div className="hero-actions">
