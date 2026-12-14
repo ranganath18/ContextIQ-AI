@@ -1,0 +1,142 @@
+{
+
+  "dataset_version": "1.0",
+  "project": "ContextIQ AI",
+  "cases": [
+    {
+      "id": "Q001",
+      "type": "direct_lookup",
+      "question": "What is the purpose of Pydantic in an AI application?",
+      "reference_answer": "Pydantic validates, coerces, constrains, normalizes, and rejects data at the boundary between probabilistic LLM output and deterministic application code.",
+      "expected_evidence": [
+        "Pydantic PDF: Pydantic as a validation boundary"
+      ]
+    },
+    {
+      "id": "Q002",
+      "type": "direct_lookup",
+      "question": "What does RunnableParallel do in LangChain?",
+      "reference_answer": "RunnableParallel runs independent branches concurrently on the same input and returns their results as a dictionary.",
+      "expected_evidence": [
+        "LangChain guide.pdf: RunnableParallel"
+      ]
+    },
+    {
+      "id": "Q003",
+      "type": "direct_lookup",
+      "question": "What is Retrieval-Augmented Generation (RAG)?",
+      "reference_answer": "RAG retrieves relevant information from an external knowledge source and provides that information as context to an LLM when generating an answer.",
+      "expected_evidence": [
+        "AI Engineering guide: RAG introduction and workflow"
+      ]
+    },
+    {
+    "id": "Q004",
+    "type": "paraphrase",
+    "question": "In LangChain, how can I run several independent operations on the same input and collect their outputs?",
+    "reference_answer": "RunnableParallel runs multiple Runnables on the same input concurrently and returns a dictionary containing their results.",
+    "expected_evidence": [
+        "LangChain guide.pdf: RunnableParallel definition and behavior"
+    ]
+    },
+    {
+    "id": "Q005",
+    "type": "paraphrase",
+    "question": "Why would a RAG chain need to preserve the user's original question while retrieving documents?",
+    "reference_answer": "RunnablePassthrough preserves the original question while the retriever obtains context, allowing the downstream prompt to receive both the retrieved context and the original question.",
+    "expected_evidence": [
+        "LangChain guide.pdf: RunnablePassthrough in the canonical RAG chain"
+    ]
+    },
+    {
+    "id": "Q006",
+    "type": "multi_chunk",
+    "question": "How does the pipe operator create a sequential LangChain workflow, and how can RunnablePassthrough support a RAG workflow within that chain?",
+    "reference_answer": "The pipe operator connects Runnables so that each step's output becomes the next step's input, creating a RunnableSequence. In a RAG workflow, RunnablePassthrough preserves the original question while the retriever supplies context, so the prompt can receive both.",
+    "expected_evidence": [
+        "LangChain guide.pdf: LCEL pipe operator and RunnableSequence",
+        "LangChain guide.pdf: RunnablePassthrough and canonical RAG chain"
+    ]
+    },
+    {
+    "id": "Q007",
+    "type": "direct_lookup",
+    "question": "Which Pydantic v2 method validates a JSON string and creates a model instance?",
+    "reference_answer": "The model_validate_json() method validates a JSON string and creates a Pydantic model instance.",
+    "expected_evidence": [
+        "Pydantic PDF: Pydantic v2 model_validate_json()"
+    ]
+    },
+    {
+    "id": "Q008",
+    "type": "paraphrase",
+    "question": "How can Pydantic apply custom validation rules to individual fields and to an entire model?",
+    "reference_answer": "Pydantic provides the @field_validator decorator for field-level validation and the @model_validator decorator for model-level validation.",
+    "expected_evidence": [
+        "Pydantic PDF: field_validator and model_validator"
+    ]
+    },
+    {
+    "id": "Q009",
+    "type": "unanswerable",
+    "question": "What is the current weather in Vijayawada?",
+    "reference_answer": "The indexed knowledge-base documents do not provide current weather information, so this question cannot be answered from the available context.",
+    "expected_evidence": []
+    },
+    {
+    "id": "Q010",
+    "type": "direct_lookup",
+    "question": "What is an endpoint in FastAPI?",
+    "reference_answer": "An endpoint is one specific URL or function inside an API. It receives a request, performs its operation, and returns a response.",
+    "expected_evidence": [
+        "FASTAPI BY CLAUDE.pdf: Topic 1, What is an Endpoint?"
+    ]
+    },
+    {
+    "id": "Q011",
+    "type": "paraphrase",
+    "question": "Which HTTP methods are commonly used to create, read, update, and delete resources in a REST API?",
+    "reference_answer": "POST is used to create, GET to read, PUT to update, and DELETE to remove resources.",
+    "expected_evidence": [
+        "FASTAPI BY CLAUDE.pdf: Topic 1, REST API HTTP methods",
+        "FASTAPI BY CLAUDE.pdf: Topic 5, CRUD APIs"
+    ]
+    },
+    {
+    "id": "Q012",
+    "type": "multi_chunk",
+    "question": "How does FastAPI use Pydantic to validate incoming request data and outgoing response data?",
+    "reference_answer": "FastAPI uses Pydantic models to validate incoming request data against the expected structure. Response models validate outgoing data and can filter out fields that should not be returned.",
+    "expected_evidence": [
+        "FASTAPI BY CLAUDE.pdf: Topic 4, Pydantic request validation",
+        "FASTAPI BY CLAUDE.pdf: Topic 4, Response Models"
+    ]
+    },
+    {
+    "id": "Q013",
+    "type": "direct_lookup",
+    "question": "What does a vector database store?",
+    "reference_answer": "A vector database stores unstructured data, such as text, images, audio, and video, as numerical vector embeddings.",
+    "expected_evidence": [
+        "AI Engineering guide: What are vector databases?"
+    ]
+    },
+    {
+    "id": "Q014",
+    "type": "paraphrase",
+    "question": "Why does a RAG system divide large documents into smaller pieces before creating embeddings?",
+    "reference_answer": "Chunking divides large documents into smaller manageable pieces so that the text fits the input size of the embedding model.",
+    "expected_evidence": [
+        "AI Engineering guide: RAG workflow and chunking strategies"
+    ]
+    },
+    {
+    "id": "Q015",
+    "type": "unanswerable",
+    "question": "What is the exact number of employees currently working at ContextIQ AI?",
+    "reference_answer": "The indexed knowledge-base documents do not contain the current employee count of ContextIQ AI, so this question cannot be answered from the available context.",
+    "expected_evidence": []
+    }
+
+  ]
+}
