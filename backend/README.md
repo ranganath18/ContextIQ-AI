@@ -54,7 +54,7 @@ uvicorn app.main:app --reload --port 8000
 
 | Open this | What you get |
 |---|---|
-| http://127.0.0.1:8000/ | `{"service": "IntentDesk AI API", "status": "running"}` |
+| http://127.0.0.1:8000/ | `{"service": "ContextIQ AI API", "status": "running"}` |
 | http://127.0.0.1:8000/health | Status: `database_ok`, `groq_api_key_configured`, `model` |
 | http://127.0.0.1:8000/docs | Interactive page to try every endpoint |
 | http://127.0.0.1:8000/api/conversations | Your saved conversations |
@@ -238,7 +238,7 @@ Deletes the conversation and all its messages. Returns `204`, or `404` if it doe
 ### `GET /`
 
 ```json
-{ "service": "IntentDesk AI API", "status": "running" }
+{ "service": "ContextIQ AI API", "status": "running" }
 ```
 
 ### `GET /health`
@@ -246,7 +246,7 @@ Deletes the conversation and all its messages. Returns `204`, or `404` if it doe
 ```json
 {
   "status": "ok",
-  "message": "IntentDesk AI API is running",
+  "message": "ContextIQ AI API is running",
   "database": "sqlite",
   "database_ok": true,
   "groq_api_key_configured": true,

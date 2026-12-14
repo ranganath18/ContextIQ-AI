@@ -11,6 +11,13 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+# Separate Ragas evaluation environment
+backend/.venv-eval/
+
+# Evaluation-generated backups and Python cache
+backend/evaluation/__pycache__/
+backend/evaluation/*.backup
+backend/evaluation/*.pre_resume_backup
 
 # SQLite chat history (local data, never commit)
 backend/data/
@@ -30,3 +37,14 @@ frontend-react/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Locally extracted reference-document content
+backend/pydantic_extracted_chunks.txt
+
+# Local Ragas installation report
+backend/evaluation/ragas-install-plan.json
+
+# Historical and raw Ragas evaluation results
+backend/evaluation/results/ragas_evaluation_20261212_*.json
+backend/evaluation/results/ragas_evaluation_20261213_*.json
+backend/evaluation/results/ragas_evaluation_20261214_050236.json

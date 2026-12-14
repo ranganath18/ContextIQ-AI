@@ -1,0 +1,348 @@
+﻿{
+    "project":  "ContextIQ AI",
+    "run_timestamp":  "2026-12-14T05:02:36.418760+00:00",
+    "evaluation_status":  "completed",
+    "quota_exhausted":  false,
+    "requested_cases":  15,
+    "total_cases":  15,
+    "config":  {
+                   "dataset_version":  "1.0",
+                   "prompt_sha256":  "2ffb748be31323b2ca695d3c4a355d64bad76a3596f4e7df7047834bc7991ea3",
+                   "groq_model":  "openai/gpt-oss-120b",
+                   "embedding_model":  "BAAI/bge-small-en-v1.5",
+                   "chunk_size":  800,
+                   "chunk_overlap":  120,
+                   "top_k":  4,
+                   "similarity_threshold":  0.635,
+                   "package_versions":  {
+                                            "ragas":  "0.4.4",
+                                            "groq":  "1.7.0",
+                                            "sentence-transformers":  "6.3.0",
+                                            "instructor":  "1.18.0"
+                                        }
+               },
+    "aggregates":  {
+                       "faithfulness":  {
+                                            "mean":  0.9346153846153846,
+                                            "successful_cases":  13,
+                                            "total_cases":  15
+                                        },
+                       "answer_relevancy":  {
+                                                "mean":  0.8272508705092699,
+                                                "successful_cases":  15,
+                                                "total_cases":  15
+                                            },
+                       "context_precision":  {
+                                                 "mean":  0.9679487179099359,
+                                                 "successful_cases":  13,
+                                                 "total_cases":  15
+                                             }
+                   },
+    "results":  [
+                    {
+                        "case_id":  "Q001",
+                        "case_type":  "direct_lookup",
+                        "question":  "What is the purpose of Pydantic in an AI application?",
+                        "reference_answer":  "Pydantic validates, coerces, constrains, normalizes, and rejects data at the boundary between probabilistic LLM output and deterministic application code.",
+                        "expected_evidence":  [
+                                                  "Pydantic PDF: Pydantic as a validation boundary"
+                                              ],
+                        "answer":  "Pydanticâ€™s role in an AIâ€‘focused application is to **automatically validate the data that flows into and out of your services**.  \n\n* It defines the expected schema with `BaseModel` classes, so when a request arrives FastAPI (or any code that uses Pydantic) checks that every field has the right type, is present when required, and contains sensible valuesâ€¯â€”â€¯preventing crashes such as â€œmodel expects a float, gets a stringâ€ and protecting the database from corrupted dataâ€¯ [S1].  \n* The same validation is applied to the modelâ€™s output, ensuring the API returns a correctlyâ€‘structured JSON response and can filter out unintended fields (e.g., passwords)â€¯ [S3].  \n* In a typical AI prediction flow the client sends text, Pydantic validates the input, the ML model processes it, Pydantic validates the output, and a clean JSON response is sent backâ€¯ [S2].  \n\nThus, Pydantic serves as an **automatic data validator** that makes AI APIs reliable, safe, and easier to maintain by handling both input and output validation without extra boilerâ€‘plate code.â€¯ [S1] [S2] [S3]",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  0.9,
+                                       "answer_relevancy":  0.9707499435845498,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q002",
+                        "case_type":  "direct_lookup",
+                        "question":  "What does RunnableParallel do in LangChain?",
+                        "reference_answer":  "RunnableParallel runs independent branches concurrently on the same input and returns their results as a dictionary.",
+                        "expected_evidence":  [
+                                                  "LangChain guide.pdf: RunnableParallel"
+                                              ],
+                        "answer":  "**RunnableParallel** is the â€œparallelâ€ engine in LangChain.  \n\n- **What it does** â€“ It runs severalâ€¯*Runnables* (chains, models, etc.) **at the same time** on the **same input** and collects their outputs into a single dictionary, where each key corresponds to the result of one branchâ€¯ [S1].  \n\n- **Why it exists** â€“ To fanâ€‘out work that does not depend on each other, turning a sequential, slow process (where total time is the sum of all branches) into a concurrent one whose total time is only as long as the slowest branchâ€¯ [S2].  \n\n- **Typical usage** â€“ You can create it directly or by passing a dict of named branches, which LangChain coerces into a `RunnableParallel`â€¯ [S2] [S4].  \n\n```python\nfrom langchain_core.runnables import RunnableParallel\n\nparallel = RunnableParallel(\n    summary=summarize_chain,\n    keywords=keyword_chain,\n    sentiment=sentiment_chain,\n)\n\nresult = parallel.invoke({\"text\": article})\n# â†’ {\"summary\": \"...\", \"keywords\": [...], \"sentiment\": \"positive\"}\n```\n\nThus, `RunnableParallel` enables parallel execution of independent subâ€‘chains and automatically merges their outputs into a single dict.",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.9886924657399718,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q003",
+                        "case_type":  "direct_lookup",
+                        "question":  "What is Retrieval-Augmented Generation (RAG)?",
+                        "reference_answer":  "RAG retrieves relevant information from an external knowledge source and provides that information as context to an LLM when generating an answer.",
+                        "expected_evidence":  [
+                                                  "AI Engineering guide: RAG introduction and workflow"
+                                              ],
+                        "answer":  "**Retrievalâ€‘Augmented Generation (RAG)** is a technique that combines a large language model (LLM) with an external knowledge source.  \n\n1. **Retrieval** â€“ The system first searches a knowledge store (e.g., a vector database, search engine, or other document repository) and pulls in relevant documents or passages.  \n2. **Generation** â€“ Those retrieved pieces of information are supplied to the LLM as context, and the model generates its response using both its internal knowledge and the newly fetched data.\n\nBy doing this, RAG lets an LLM answer questions with upâ€‘toâ€‘date or private information without needing to be fineâ€‘tuned or retrainedâ€¯â€”â€¯the model â€œaugmentsâ€ its generation with external facts at inference time [S3]. The process typically involves embedding the external data once (or updating it as needed) and then performing the retrieval step for each query [S2].  \n\nIn short, RAG enhances an LLM by retrieving external documents and feeding them into the model as context before generating a response.",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.9879246133193158,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q004",
+                        "case_type":  "paraphrase",
+                        "question":  "In LangChain, how can I run several independent operations on the same input and collect their outputs?",
+                        "reference_answer":  "RunnableParallel runs multiple Runnables on the same input concurrently and returns a dictionary containing their results.",
+                        "expected_evidence":  [
+                                                  "LangChain guide.pdf: RunnableParallel definition and behavior"
+                                              ],
+                        "answer":  "You can run a set of independentâ€¯Runnablesâ€¯on the **same** input by using a **parallel step**.  \nIn LangChain this is done with `RunnableParallel`.  \n\n```python\nfrom langchain_core.runnables import RunnableParallel\n\n# each Runnable (e.g., a summarizer, a keyword extractor, a sentiment analyzer)\n# receives the exact same input\nparallel = RunnableParallel(\n    summary=summarize,          # â†’ {\"summary\": â€¦}\n    keywords=extract_keywords, # â†’ {\"keywords\": â€¦}\n    sentiment=analyze_sentiment # â†’ {\"sentiment\": â€¦}\n)\n\n# invoke once; the results are merged into a single dict\nresult = parallel.invoke(my_text)\n# result == {\"summary\": ..., \"keywords\": ..., \"sentiment\": ...}\n```\n\nLangChain also lets you write the same thing more concisely by passing a plain dictionary; it is automatically coerced to a `RunnableParallel`:\n\n```python\nparallel = {\"summary\": summarize,\n            \"keywords\": extract_keywords,\n            \"sentiment\": analyze_sentiment}\nresult = parallel.invoke(my_text)   # â†’ {\"summary\": ..., \"keywords\": ..., \"sentiment\": ...}\n```\n\nAll branches run concurrently (or in parallelâ€‘compatible async mode), each gets the original input, and their outputs are collected under the keys you specifiedâ€¯â€”â€¯exactly the pattern described in the guideâ€¯[S1].  \n\nWhen you need independent operations on the same data, this parallel construct is the recommended approach; avoid it only when branches depend on each other or share strict rate limitsâ€¯[S3].",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  0.75,
+                                       "answer_relevancy":  0.864963260485977,
+                                       "context_precision":  0.8333333332916666
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q005",
+                        "case_type":  "paraphrase",
+                        "question":  "Why would a RAG chain need to preserve the user\u0027s original question while retrieving documents?",
+                        "reference_answer":  "RunnablePassthrough preserves the original question while the retriever obtains context, allowing the downstream prompt to receive both the retrieved context and the original question.",
+                        "expected_evidence":  [
+                                                  "LangChain guide.pdf: RunnablePassthrough in the canonical RAG chain"
+                                              ],
+                        "answer":  "A RAG chain must keep the userâ€™s original question because later steps in the pipeline still need that question to combine with the retrieved context and produce a correct answer. When the retriever runs, it replaces the input dict with a new dict that contains only the fetched documents; without an explicit â€œkeepâ€‘thisâ€ step the question is discarded, making it impossible for downstream components (e.g., the LLM) to know what was asked. By passing the question through unchanged (e.g., with `RunnablePassthrough`), the chain retains both the original query and the newly retrieved information for further processing [S4].",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.9572780988630919,
+                                       "context_precision":  0.7499999999625
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q006",
+                        "case_type":  "multi_chunk",
+                        "question":  "How does the pipe operator create a sequential LangChain workflow, and how can RunnablePassthrough support a RAG workflow within that chain?",
+                        "reference_answer":  "The pipe operator connects Runnables so that each step\u0027s output becomes the next step\u0027s input, creating a RunnableSequence. In a RAG workflow, RunnablePassthrough preserves the original question while the retriever supplies context, so the prompt can receive both.",
+                        "expected_evidence":  [
+                                                  "LangChain guide.pdf: LCEL pipe operator and RunnableSequence",
+                                                  "LangChain guide.pdf: RunnablePassthrough and canonical RAG chain"
+                                              ],
+                        "answer":  "**Pipe operator (`|`)**\n\n- The pipe operator links two **Runnables** so that the output of the leftâ€‘hand runnable becomes the input of the rightâ€‘hand runnable.  \n- Using `|` automatically builds a **`RunnableSequence`**, which is the â€œsequential engineâ€ that runs each step in order, passing each result downstream.  \n- This makes a chain read like a leftâ€‘toâ€‘right pipeline (e.g., `prompt | model | StrOutputParser()`), which is the backbone of almost every LangChain workflow [S1].\n\n**RunnablePassthrough in a RAG workflow**\n\n- `RunnablePassthrough()` simply returns its input unchanged, but its **`.assign()`** method can add new fields (e.g., retrieved documents) while keeping the original data (e.g., the user question).  \n- In a classic RAG pattern the input shape is `{\"question\": \"...\", \"context\": [...docs...]}`. By placing a `RunnablePassthrough` at the start, the original question is preserved and later steps can still see it after the retrieval step adds the `context` field [S2] [S4].  \n- Thus, within a pipeâ€‘created sequence you might have:\n\n  ```python\n  chain = (\n      RunnablePassthrough()                     # keep the original input\n      | retrieve_documents.assign(context=...) # add retrieved docs\n      | answer_generator                        # use both question and context\n  )\n  ```\n\n  The pipe builds the sequential flow, and `RunnablePassthrough` ensures the original query survives alongside the newly added retrieval results, enabling a full **RAG** (Retrievalâ€‘Augmented Generation) workflow.",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.8915225714024061,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q007",
+                        "case_type":  "direct_lookup",
+                        "question":  "Which Pydantic v2 method validates a JSON string and creates a model instance?",
+                        "reference_answer":  "The model_validate_json() method validates a JSON string and creates a Pydantic model instance.",
+                        "expected_evidence":  [
+                                                  "Pydantic PDF: Pydantic v2 model_validate_json()"
+                                              ],
+                        "answer":  "The Pydanticâ€¯v2 method that validates a JSON string and returns a model instance is **`BaseModel.model_validate_json(raw)`** (e.g., `M.model_validate_json(raw)`). [S1]",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.9821372165844663,
+                                       "context_precision":  0.9999999999
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q008",
+                        "case_type":  "paraphrase",
+                        "question":  "How can Pydantic apply custom validation rules to individual fields and to an entire model?",
+                        "reference_answer":  "Pydantic provides the @field_validator decorator for field-level validation and the @model_validator decorator for model-level validation.",
+                        "expected_evidence":  [
+                                                  "Pydantic PDF: field_validator and model_validator"
+                                              ],
+                        "answer":  "**Custom validation on a single field**\n\nPydantic lets you attach a validator that runs only for a specific field.  \nUse the `@field_validator` decorator (or the older `@validator`) and name the field(s) it should handle.  \nYou can also choose when it runs (`mode=\"before\"` to preprocess the raw input, or the default â€œafterâ€ to validate the alreadyâ€‘parsed value).\n\n```python\nfrom pydantic import BaseModel, Field, field_validator\n\nclass Item(BaseModel):\n    x: int = Field(...)\n\n    @field_validator(\"x\", mode=\"before\")\n    def check_x(cls, v):\n        # custom logic for the field â€œxâ€\n        if v \u003c 0:\n            raise ValueError(\"x must be nonâ€‘negative\")\n        return v\n```\n\nThe documentation shows this pattern with `@field_validator(\"x\", mode=\"before\")`â€¯ [S1].\n\n**Custom validation on the whole model**\n\nWhen a rule depends on multiple fields (or on the overall state of the model), define a *model validator*.  \nThe `@model_validator` decorator runs once after the individual fields have been validated (or before, if you set `mode=\"before\"`). Inside the method you can raise `ValueError` (or `AssertionError`) to signal a validation failure for the entire model.\n\n```python\nfrom pydantic import BaseModel, model_validator\n\nclass Plan(BaseModel):\n    steps: list[Step]\n\n    @model_validator(mode=\"after\")\n    def check_graph(cls, values):\n        ids = [s.id for s in values.steps]\n        if len(ids) != len(set(ids)):\n            raise ValueError(\"step ids must be unique\")\n        # additional crossâ€‘field checks â€¦\n        return values\n```\n\nAn example of this crossâ€‘field rule appears in the source with `@model_validator(mode=\"after\")` that checks step IDs and dependenciesâ€¯ [S3], and the quick reference also mentions â€œCrossâ€‘field rule @model_validator(mode=\"after\")â€â€¯ [S1].\n\n**Summary**\n\n| Scope                | Mechanism                              | Typical use |\n|----------------------|----------------------------------------|-------------|\n| Single field         | `@field_validator(\"\u003cfield_name\u003e\", mode=â€¦)` (or `Field(..., constraints)`) | Validate or transform one attribute |\n| Whole model (crossâ€‘field) | `@model_validator(mode=\"after\" or \"before\")` | Enforce relationships between fields or global invariants |\n\nBy combining field validators for perâ€‘field logic and model validators for wholeâ€‘model checks, Pydantic provides a flexible way to implement custom validation rules.",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  0.6428571428571429,
+                                       "answer_relevancy":  0.9159953134175227,
+                                       "context_precision":  0.9999999999
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q009",
+                        "case_type":  "unanswerable",
+                        "question":  "What is the current weather in Vijayawada?",
+                        "reference_answer":  "The indexed knowledge-base documents do not provide current weather information, so this question cannot be answered from the available context.",
+                        "expected_evidence":  [
+
+                                              ],
+                        "answer":  "I could not find sufficient information in the available knowledge-base documents to answer this question.",
+                        "retrieval_status":  "no_matches",
+                        "scores":  {
+                                       "faithfulness":  null,
+                                       "answer_relevancy":  0.3001851724640448,
+                                       "context_precision":  null
+                                   },
+                        "not_applicable":  {
+                                               "faithfulness":  "No retrieved contexts available for evaluation.",
+                                               "context_precision":  "No retrieved contexts available for evaluation."
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q010",
+                        "case_type":  "direct_lookup",
+                        "question":  "What is an endpoint in FastAPI?",
+                        "reference_answer":  "An endpoint is one specific URL or function inside an API. It receives a request, performs its operation, and returns a response.",
+                        "expected_evidence":  [
+                                                  "FASTAPI BY CLAUDE.pdf: Topic 1, What is an Endpoint?"
+                                              ],
+                        "answer":  "**An endpoint in FastAPI is a single, specific URL (route) that is tied to a Python function.**  \nWhen a request is made to that URL, FastAPI executes the associated function, which can process input, run logic (e.g., an ML model), and return a response. In other words, an endpoint is one distinct route/function inside the overall API system [S1] [S3].",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.9999999999999996,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q011",
+                        "case_type":  "paraphrase",
+                        "question":  "Which HTTP methods are commonly used to create, read, update, and delete resources in a REST API?",
+                        "reference_answer":  "POST is used to create, GET to read, PUT to update, and DELETE to remove resources.",
+                        "expected_evidence":  [
+                                                  "FASTAPI BY CLAUDE.pdf: Topic 1, REST API HTTP methods",
+                                                  "FASTAPI BY CLAUDE.pdf: Topic 5, CRUD APIs"
+                                              ],
+                        "answer":  "The common mapping of HTTP methods to the CRUD operations in a REST API is:\n\n| CRUD operation | HTTP method |\n|----------------|-------------|\n| **Create**     | **POST** |\n| **Read**       | **GET** |\n| **Update**     | **PUT** |\n| **Delete**     | **DELETE** |\n\nThese mappings are described in the retrieved documents, e.g., POST for creating resources, GET for reading, PUT for updating, and DELETE for removing them [S1] [S2].",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.8578818171172093,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q012",
+                        "case_type":  "multi_chunk",
+                        "question":  "How does FastAPI use Pydantic to validate incoming request data and outgoing response data?",
+                        "reference_answer":  "FastAPI uses Pydantic models to validate incoming request data against the expected structure. Response models validate outgoing data and can filter out fields that should not be returned.",
+                        "expected_evidence":  [
+                                                  "FASTAPI BY CLAUDE.pdf: Topic 4, Pydantic request validation",
+                                                  "FASTAPI BY CLAUDE.pdf: Topic 4, Response Models"
+                                              ],
+                        "answer":  "FastAPI relies on **Pydantic**â€¯BaseModel classes as the single source of truth for the shape of the data that an endpoint expects and returns.\n\n* **Incoming requests** â€“ When you declare a request body (or query/path parameters) with a Pydantic model, FastAPI automatically runs that modelâ€™s validation before your endpoint function is called. If the client sends data with the wrong type, missing fields, or other violations, Pydantic raises a validation error and FastAPI returns a structured error response instead of letting the code crash.â€¯[S1][S2][S3]\n\n* **Outgoing responses** â€“ By specifying a `response_model` (also a Pydantic BaseModel) on a route, FastAPI validates the value your function returns against that model. It converts the data to the declared types, filters out any extra fields, and guarantees that the JSON sent back matches the defined schema.â€¯[S1][S4]\n\nIn short, FastAPI **defines the expected structure with Pydantic BaseModel**, then:\n\n1. **Validates every incoming request automatically**; wrong data triggers an automatic error response.  \n2. **Validates and sanitizes every outgoing response**, ensuring the API always returns the correct structure and hides unintended fields.â€¯[S1][S2][S4]",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  0.8571428571428571,
+                                       "answer_relevancy":  0.8727421688235601,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q013",
+                        "case_type":  "direct_lookup",
+                        "question":  "What does a vector database store?",
+                        "reference_answer":  "A vector database stores unstructured data, such as text, images, audio, and video, as numerical vector embeddings.",
+                        "expected_evidence":  [
+                                                  "AI Engineering guide: What are vector databases?"
+                                              ],
+                        "answer":  "A vector database holds the **vector embeddings** that represent unstructured data such as text, images, audio, video, etc.â€¯In addition to the embeddings, it also keeps the **metadata and the original content** associated with each vector.  \n\n**Sources**  \n- Stores unstructured data as vector embeddings:â€¯[S2]  \n- Also stores metadata and original content along with the embeddings:â€¯[S1]",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.976651893564067,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q014",
+                        "case_type":  "paraphrase",
+                        "question":  "Why does a RAG system divide large documents into smaller pieces before creating embeddings?",
+                        "reference_answer":  "Chunking divides large documents into smaller manageable pieces so that the text fits the input size of the embedding model.",
+                        "expected_evidence":  [
+                                                  "AI Engineering guide: RAG workflow and chunking strategies"
+                                              ],
+                        "answer":  "A Retrievalâ€‘Augmented Generation (RAG) pipeline first **chunks** a large document because:\n\n* **Embeddingâ€‘model size limits** â€“ Most embedding models accept only a limited number of characters/tokens. Splitting the document guarantees each piece fits within that input window.â€¯[S1][S4]\n\n* **Useful retrieval** â€“ If the whole document were embedded as one vector, it would be too coarse to retrieve the specific passages needed for a query. Smaller chunks produce many embeddings, enabling the system to match queries to the most relevant sections of the source material.â€¯[S4]",
+                        "retrieval_status":  "success",
+                        "scores":  {
+                                       "faithfulness":  1.0,
+                                       "answer_relevancy":  0.8420385222728671,
+                                       "context_precision":  0.999999999975
+                                   },
+                        "not_applicable":  {
+
+                                           },
+                        "quota_exhausted":  false
+                    },
+                    {
+                        "case_id":  "Q015",
+                        "case_type":  "unanswerable",
+                        "question":  "What is the exact number of employees currently working at ContextIQ AI?",
+                        "reference_answer":  "The indexed knowledge-base documents do not contain the current employee count of ContextIQ AI, so this question cannot be answered from the available context.",
+                        "expected_evidence":  [
+
+                                              ],
+                        "answer":  "I could not find sufficient information in the available knowledge-base documents to answer this question.",
+                        "retrieval_status":  "no_matches",
+                        "scores":  {
+                                       "faithfulness":  null,
+                                       "answer_relevancy":  0.0,
+                                       "context_precision":  null
+                                   },
+                        "not_applicable":  {
+                                               "faithfulness":  "No retrieved contexts available for evaluation.",
+                                               "context_precision":  "No retrieved contexts available for evaluation."
+                                           },
+                        "quota_exhausted":  false
+                    }
+                ]
+}

@@ -392,7 +392,7 @@ export default function Chat() {
       (messages[0]?.content.slice(0, 60) || "New chat"));
 
   useEffect(() => {
-    document.title = `${title} · IntentDesk AI`;
+    document.title = `${title} · ContextIQ AI`;
     return () => {
       document.title = "ContextIQ AI";
     };

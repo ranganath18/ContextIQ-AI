@@ -1,5 +1,5 @@
 
--- IntentDesk AI: conversation and knowledge-base schema (SQLite dialect)
+-- ContextIQ AI: conversation and knowledge-base schema (SQLite dialect)
 --
 -- The API creates and upgrades these tables automatically on startup
 -- (see initialize_database() in app/services/database_service.py).
